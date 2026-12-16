@@ -10,13 +10,26 @@ export function minTier(q: Quality, task: Task): 1|2|3 {
 }
 
 interface Opts { cache?: boolean; batch?: boolean }
+
 export function baseCost(p: ModelPrice, l: WorkloadLine, o: Opts = {}): number {
   const pf = l.repeatedPrefixShare;
-  const inRate = o.cache ? (1 - pf) * p.inPer1M + pf * p.cacheReadPer1M : p.inPer1M;
-  const perReq = (l.inputTokens * inRate + l.outputTokens * p.outPer1M) / 1e6;
-  const batchFactor = o.batch ? 1 - l.batchableShare * (1 - p.batchMultiplier) : 1;
+
+  const useCache = o.cache && p.cacheSupported;
+  const inRate = useCache
+    ? (1 - pf) * p.inPer1M + pf * p.cacheReadPer1M
+    : p.inPer1M;
+
+  const perReq =
+    (l.inputTokens * inRate + l.outputTokens * p.outPer1M) / 1e6;
+
+  const useBatch = o.batch && p.batchSupported;
+  const batchFactor = useBatch
+    ? 1 - l.batchableShare * (1 - p.batchMultiplier)
+    : 1;
+
   return perReq * l.requestsPerMonth * batchFactor;
 }
+
 
 /**
  * Lever order (each lever measured on the state left by the previous one, so savings never overlap):
