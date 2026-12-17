@@ -1,0 +1,175 @@
+
+
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f5f7fb;
+  color: #172033;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+.header {
+  text-align: center;
+  padding: 45px 0;
+}
+
+.brand {
+  color: #635bdb;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.header h1 {
+  font-size: 38px;
+  margin: 18px 0 12px;
+}
+
+.header p {
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.panel {
+  background: white;
+  border: 1px solid #e5e9f2;
+  border-radius: 14px;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+
+.panel h2 {
+  margin-top: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 18px 0;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d8deea;
+  border-radius: 8px;
+  background: white;
+  font-size: 14px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
+  background: #635bdb;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #5048c6;
+}
+
+.saved-note {
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+  margin-bottom: 0;
+}
+
+.results {
+  margin-top: 35px;
+}
+
+.result-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.result-card {
+  padding: 22px;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid #e5e9f2;
+}
+
+.result-card span {
+  display: block;
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.result-card strong {
+  font-size: 25px;
+}
+
+.result-card.highlight {
+  background: #eeecff;
+  border-color: #d5d0ff;
+}
+
+.annual {
+  color: #635bdb;
+  font-size: 30px;
+}
+
+.lever {
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-bottom: 1px solid #edf0f5;
+  text-transform: capitalize;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.7;
+  padding: 30px 0;
+}
+
+@media (max-width: 650px) {
+  .container {
+    padding: 20px 14px;
+  }
+
+  .header h1 {
+    font-size: 29px;
+  }
+
+  .grid,
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+}
