@@ -32,6 +32,10 @@ export default function Home() {
   >(null);
 
   const [loaded, setLoaded] = useState(false);
+  const [aiDescription, setAiDescription] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState("");
+  const [aiInferred, setAiInferred] = useState<string[]>([]);
 
   useEffect(() => {
     const saved = localStorage.getItem("llm-workload");
@@ -75,6 +79,58 @@ export default function Home() {
     setResult(analysis);
   }
 
+  async function analyzeWithAI() {
+    setAiLoading(true);
+    setAiError("");
+    setAiInferred([]);
+    setResult(null);
+
+    try {
+      const response = await fetch("/api/intake/ai", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          description: aiDescription,
+        }),
+      });
+
+      const payload = await response.json();
+
+      if (!response.ok) {
+        throw new Error(payload.error || "AI analysis failed.");
+      }
+
+      const firstLine = payload.data?.lines?.[0];
+
+      if (!firstLine) {
+        throw new Error("AI did not return a workload.");
+      }
+
+      setWorkload({
+        model: firstLine.model,
+        task: firstLine.task,
+        quality: firstLine.quality,
+        requestsPerMonth: firstLine.requestsPerMonth,
+        inputTokens: firstLine.inputTokens,
+        outputTokens: firstLine.outputTokens,
+        repeatedPrefixShare: firstLine.repeatedPrefixShare,
+        batchableShare: firstLine.batchableShare,
+      });
+
+      setAiInferred(firstLine.inferred || []);
+    } catch (error) {
+      setAiError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
+      );
+    } finally {
+      setAiLoading(false);
+    }
+  }
+
   const analysisLine = result?.lines[0];
 
   return (
@@ -87,6 +143,40 @@ export default function Home() {
           without compromising your quality requirements.
         </p>
       </header>
+
+      <section className="panel">
+        <h2>Describe your AI workload</h2>
+
+        <p>
+          Tell us what you're building, how many requests you expect,
+          and your quality or budget requirements.
+        </p>
+
+        <textarea
+          value={aiDescription}
+          onChange={(e) => setAiDescription(e.target.value)}
+          placeholder="Example: I'm building a customer support chatbot. It handles 10,000 requests per month, with around 1,200 input tokens and 300 output tokens per request. I want good quality at a reasonable cost."
+          rows={5}
+        />
+
+        <button
+          onClick={analyzeWithAI}
+          disabled={aiLoading || !aiDescription.trim()}
+        >
+          {aiLoading ? "Analyzing with AI..." : "Analyze with AI"}
+        </button>
+
+        {aiError && (
+          <p role="alert">{aiError}</p>
+        )}
+
+        {aiInferred.length > 0 && (
+          <p className="saved-note">
+            AI estimated these fields: {aiInferred.join(", ")}.
+            Please review them before calculating savings.
+          </p>
+        )}
+      </section>
 
       <section className="panel">
         <h2>1. Configure your workload</h2>
